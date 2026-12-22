@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan approval check</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% macro select(name, label, options) %}
+  <label>{{ label }}
+    <select name="{{ name }}" required>
+      {% for value, text in options %}
+      <option value="{{ value }}" {% if form.get(name) == value %}selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </label>
+{% endmacro %}
+{% macro number(name, label, default, min=0) %}
+  <label>{{ label }}
+    <input type="number" name="{{ name }}" min="{{ min }}" step="any" value="{{ form.get(name, default) }}" required>
+  </label>
+{% endmacro %}
+<main>
+  <h1>Loan approval check</h1>
+  <p>Fill in the application to see what the model predicts.</p>
+
+  {% if result is not none %}
+  <div class="result {{ 'yes' if result else 'no' }}" role="status">
+    <strong>{{ 'Likely approved' if result else 'Likely not approved' }}</strong>
+    <span>This is a model estimate, not a lending decision.</span>
+  </div>
+  {% endif %}
+  {% if errors %}
+  <ul class="result no" role="alert">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <form method="post">
+    <fieldset><legend>Applicant</legend>
+      {{ select("Gender", "Gender", [("Male","Male"),("Female","Female")]) }}
+      {{ select("Married", "Married", [("No","No"),("Yes","Yes")]) }}
+      {{ select("Dependents", "Dependents", [("0","0"),("1","1"),("2","2"),("3+","3 or more")]) }}
+      {{ select("Education", "Education", [("Graduate","Graduate"),("Not Graduate","Not graduate")]) }}
+      {{ select("Self_Employed", "Self-employed", [("No","No"),("Yes","Yes")]) }}
+      {{ select("Property_Area", "Property area", [("Urban","Urban"),("Semiurban","Semiurban"),("Rural","Rural")]) }}
+    </fieldset>
+    <fieldset><legend>Money</legend>
+      {{ number("ApplicantIncome", "Applicant monthly income", "5000") }}
+      {{ number("CoapplicantIncome", "Co-applicant monthly income", "0") }}
+      {{ number("LoanAmount", "Loan amount (in thousands)", "128", 1) }}
+      {{ number("Loan_Amount_Term", "Loan term (months)", "360", 12) }}
+      {{ select("Credit_History", "Credit history", [("1","Meets guidelines"),("0","Does not meet guidelines")]) }}
+    </fieldset>
+    <button type="submit">Check application</button>
+  </form>
+</main>
+</body>
+</html>
