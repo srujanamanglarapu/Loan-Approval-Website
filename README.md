@@ -1,5 +1,14 @@
 # Loan approval app (Flask + SVM)
 
+## Screenshot
+
+![Loan approval app form](screenshot.png)
+
+## Features
+
+- Simple form for applicant and loan details
+- SVM model tuned with GridSearchCV (RBF kernel, C=100)
+- About 76% test accuracy (always approving would score 65%)
 ## Run
     python -m venv venv
     venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
